@@ -1,67 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:test/app/navigation/navigation_cubit.dart';
-import 'package:test/app/navigation/navigation_state.dart';
-import '../../../features/first_tab/first_tab_page.dart';
-import '../../../features/second_tab/second_tab_page.dart';
+import 'package:test/features/first_tab/first_tab_page.dart';
+import 'package:test/features/second_tab/second_tab_page.dart';
+import '../../navigation/navigation_cubit.dart';
+import '../../navigation/navigation_state.dart';
 import '../../navigation/app_routes.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<NavigationCubit, NavigationState>(
-      builder: (context, state) {
-        final currentIndex = indexFromRoute(state.route);
+  State<HomePage> createState() => _HomePageState();
+}
 
-        return Scaffold(
-          body: Stack(
-            children: [
-              _buildTab(
-                visible: state.route == AppRoute.firstTab,
-                child: FirstTabPage(),
-              ),
-              _buildTab(
-                visible: state.route == AppRoute.secondTab,
-                child: SecondTabPage(),
-              ),
-            ],
-          ),
+class _HomePageState extends State<HomePage>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
 
-          bottomNavigationBar: BottomNavigationBar(
-            currentIndex: currentIndex,
-            onTap: (index) {
-              final route = routeFromIndex(index);
+  @override
+  void initState() {
+    super.initState();
 
-              if (route == state.route) return;
+    _tabController = TabController(length: 2, vsync: this);
 
-              context.read<NavigationCubit>().goTo(route);
-            },
-
-            items: const [
-              BottomNavigationBarItem(icon: Icon(Icons.home), label: 'First'),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.search),
-                label: 'Second',
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    _tabController.addListener(_onTabChanged);
   }
 
-  Widget _buildTab({required bool visible, required Widget child}) {
-    return IgnorePointer(
-      ignoring: !visible,
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 250),
-        child: AnimatedSlide(
-          duration: const Duration(milliseconds: 250),
-          offset: visible ? Offset.zero : const Offset(0.05, 0),
-          child: child,
+  void _onTabChanged() {
+    if (_tabController.indexIsChanging) return;
+
+    final bloc = context.read<NavigationCubit>();
+
+    final route = routeFromIndex(_tabController.index);
+
+    bloc.goTo(route);
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_onTabChanged);
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<NavigationCubit, NavigationState>(
+      listenWhen: (prev, curr) => prev.route != curr.route,
+      listener: (context, state) {
+        final index = indexFromRoute(state.route);
+
+        if (_tabController.index != index) {
+          _tabController.animateTo(index);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          bottom: TabBar(
+            controller: _tabController,
+            tabs: const [
+              Tab(text: 'First'),
+              Tab(text: 'Second'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          controller: _tabController,
+          children: const [FirstTabPage(), SecondTabPage()],
         ),
       ),
     );
