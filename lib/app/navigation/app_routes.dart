@@ -1,29 +1,21 @@
-enum AppTab { first, second }
+enum AppRoute { firstTab, secondTab }
 
-class AppRoutes {
-  static const firstTab = '/first';
-  static const secondTab = '/second';
-
-  static String fromTab(AppTab tab) {
-    switch (tab) {
-      case AppTab.first:
-        return firstTab;
-
-      case AppTab.second:
-        return secondTab;
-    }
+int indexFromRoute(AppRoute route) {
+  switch (route) {
+    case AppRoute.firstTab:
+      return 0;
+    case AppRoute.secondTab:
+      return 1;
   }
+}
 
-  static AppTab toTab(String route) {
-    switch (route) {
-      case firstTab:
-        return AppTab.first;
-
-      case secondTab:
-        return AppTab.second;
-
-      default:
-        return AppTab.first;
-    }
+AppRoute routeFromIndex(int index) {
+  switch (index) {
+    case 0:
+      return AppRoute.firstTab;
+    case 1:
+      return AppRoute.secondTab;
+    default:
+      return AppRoute.firstTab;
   }
 }
