@@ -28,13 +28,12 @@ class _TrendingPageState extends State<TrendingPage> {
       final currentPixels = _controller.position.pixels;
       final maxScrollExtent = _controller.position.maxScrollExtent;
 
-      print('\x1B[41m\x1B[37m $currentPixels $maxScrollExtent \x1B[0m');
-      if (_controller.position.pixels >=
-          _controller.position.maxScrollExtent - 300) {
-        print('\x1B[41m\x1B[37m REACHED MAXSCROLL \x1B[0m');
-
-        _bloc.add(const FetchMoreTrendingGifs());
-      }
+      _bloc.add(
+        TrendingScrollChanged(
+          pixels: currentPixels,
+          maxScrollExtent: maxScrollExtent,
+        ),
+      );
     });
   }
 

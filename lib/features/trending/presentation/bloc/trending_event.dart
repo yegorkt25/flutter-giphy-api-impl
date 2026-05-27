@@ -9,3 +9,13 @@ final class FetchInitialTrendingGifs extends TrendingEvent {
 final class FetchMoreTrendingGifs extends TrendingEvent {
   const FetchMoreTrendingGifs();
 }
+
+final class TrendingScrollChanged extends TrendingEvent {
+  final double pixels;
+  final double maxScrollExtent;
+
+  const TrendingScrollChanged({
+    required this.pixels,
+    required this.maxScrollExtent,
+  });
+}

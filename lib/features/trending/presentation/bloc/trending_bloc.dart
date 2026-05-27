@@ -10,7 +10,10 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
   TrendingBloc({required this.repository}) : super(const TrendingInitial()) {
     on<FetchInitialTrendingGifs>(_onInitial);
     on<FetchMoreTrendingGifs>(_onLoadMore);
+    on<TrendingScrollChanged>(_onTrendingScrollChanged);
   }
+
+  bool _isFetchingMore = false;
 
   static const _limit = 25;
 
@@ -18,8 +21,6 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
     FetchInitialTrendingGifs event,
     Emitter<TrendingState> emit,
   ) async {
-    print('\x1B[41m\x1B[37m LOADING INITIALS \x1B[0m');
-
     final result = await repository.getTrandingGifs(offset: 0, limit: _limit);
 
     switch (result) {
@@ -40,11 +41,13 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
     FetchMoreTrendingGifs event,
     Emitter<TrendingState> emit,
   ) async {
-    print('\x1B[41m\x1B[37m LOADING MORE \x1B[0m');
+    if (_isFetchingMore) return;
     final currentState = state;
 
     if (currentState is! TrendingLoaded) return;
     if (currentState.hasReachedEnd) return;
+
+    _isFetchingMore = true;
 
     final result = await repository.getTrandingGifs(
       limit: _limit,
@@ -64,6 +67,26 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
         );
       case ApiFailure(:final error):
         emit(TrendingError(message: error.message));
+    }
+
+    _isFetchingMore = false;
+  }
+
+  Future<void> _onTrendingScrollChanged(
+    TrendingScrollChanged event,
+    Emitter<TrendingState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is! TrendingLoaded) return;
+
+    if (currentState.hasReachedEnd) return;
+
+    const threshold = 300.0;
+
+    final shouldLoadMore = event.pixels >= event.maxScrollExtent - threshold;
+
+    if (shouldLoadMore) {
+      add(const FetchMoreTrendingGifs());
     }
   }
 }
