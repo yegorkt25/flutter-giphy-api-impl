@@ -2,6 +2,10 @@ sealed class TrendingEvent {
   const TrendingEvent();
 }
 
-final class FetchTrendingGifs extends TrendingEvent {
-  const FetchTrendingGifs();
+final class FetchInitialTrendingGifs extends TrendingEvent {
+  const FetchInitialTrendingGifs();
+}
+
+final class FetchMoreTrendingGifs extends TrendingEvent {
+  const FetchMoreTrendingGifs();
 }

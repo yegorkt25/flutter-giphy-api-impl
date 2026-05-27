@@ -5,9 +5,12 @@ class TrendingRepository {
 
   TrendingRepository({required this.client});
 
-  Future<ApiResult<List<Gif>>> getTrandingGifs() async {
+  Future<ApiResult<List<Gif>>> getTrandingGifs({
+    int limit = 25,
+    int offset = 0,
+  }) async {
     final result = await client.trending(
-      pagination: const PaginationParams(limit: 25, offset: 0),
+      pagination: PaginationParams(limit: limit, offset: offset),
     );
 
     switch (result) {

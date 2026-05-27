@@ -14,8 +14,22 @@ final class TrendingLoading extends TrendingState {
 
 final class TrendingLoaded extends TrendingState {
   final List<Gif> gifs;
+  final bool hasReachedEnd;
+  final int offset;
 
-  const TrendingLoaded({required this.gifs});
+  const TrendingLoaded({
+    required this.gifs,
+    required this.hasReachedEnd,
+    required this.offset,
+  });
+
+  TrendingLoaded copyWith({List<Gif>? gifs, bool? hasReachedEnd, int? offset}) {
+    return TrendingLoaded(
+      gifs: gifs ?? this.gifs,
+      hasReachedEnd: hasReachedEnd ?? this.hasReachedEnd,
+      offset: offset ?? this.offset,
+    );
+  }
 }
 
 final class TrendingError extends TrendingState {
