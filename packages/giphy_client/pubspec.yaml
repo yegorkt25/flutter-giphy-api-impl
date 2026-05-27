@@ -1,0 +1,11 @@
+name: giphy_client
+
+description: Reusable GIPHY API client for Dart and Flutter.
+
+version: 1.0.0
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  dio: ^5.9.2
