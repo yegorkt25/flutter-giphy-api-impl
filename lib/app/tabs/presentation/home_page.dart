@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../features/trending_page/trending_page.dart';
+import '../../../features/trending/presentation/trending_page.dart';
 import '../../../features/search_page/search_page.dart';
 import '../../navigation/navigation_cubit.dart';
 import '../../navigation/navigation_state.dart';

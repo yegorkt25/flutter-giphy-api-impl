@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../trending/presentation/bloc/trending_state.dart';
-import '../trending/presentation/bloc/trending_event.dart';
-import '../trending/presentation/bloc/trending_bloc.dart';
-import '../../app/di/injector.dart';
+import '../../gif_grid/gif_grid.dart';
+import 'bloc/trending_state.dart';
+import 'bloc/trending_event.dart';
+import 'bloc/trending_bloc.dart';
+import '../../../app/di/injector.dart';
 
 class TrendingPage extends StatefulWidget {
   const TrendingPage({super.key});
@@ -56,30 +57,7 @@ class _TrendingPageState extends State<TrendingPage> {
               case TrendingLoading():
                 return const Center(child: CircularProgressIndicator());
               case TrendingLoaded(:final gifs):
-                return ListView.builder(
-                  controller: _controller,
-                  itemCount: gifs.length + (state.hasReachedEnd ? 0 : 1),
-                  itemBuilder: (context, index) {
-                    if (index >= state.gifs.length) {
-                      return const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-
-                    final gif = gifs[index];
-
-                    final imageUrl =
-                        gif.images?.fixedHeight?.url ??
-                        gif.images?.original?.url;
-
-                    if (imageUrl == null) {
-                      return Card(child: Text("The GIF failed loading"));
-                    }
-
-                    return Image.network(imageUrl);
-                  },
-                );
+                return GifGrid(gifs: gifs, controller: _controller);
               case TrendingError(:final message):
                 return Center(child: Text(message));
             }
