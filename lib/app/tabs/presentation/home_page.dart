@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:test/features/first_tab/first_tab_page.dart';
-import 'package:test/features/second_tab/second_tab_page.dart';
+import '../../../features/tranding_page/tranding_page.dart';
+import '../../../features/search_page/search_page.dart';
 import '../../navigation/navigation_cubit.dart';
 import '../../navigation/navigation_state.dart';
 import '../../navigation/app_routes.dart';
@@ -56,12 +56,15 @@ class _HomePageState extends State<HomePage>
       },
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: 0,
+          elevation: 0,
           bottom: TabBar(
             controller: _tabController,
             tabs: const [
-              Tab(text: 'First'),
-              Tab(text: 'Second'),
+              Tab(text: 'Trending'),
+              Tab(text: 'Search'),
             ],
+            dividerColor: Color.fromARGB(0, 0, 0, 0),
           ),
         ),
         body: TabBarView(
