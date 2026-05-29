@@ -42,7 +42,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     late final ApiResult<List<Gif>> result;
 
     if (event.query == '') {
-      result = await repository.getTrandingGifs(limit: _limit, offset: 0);
+      result = await repository.getTrendingGifs(limit: _limit, offset: 0);
     } else {
       result = await repository.getGifsByQuery(
         query: event.query,
@@ -53,14 +53,18 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
 
     switch (result) {
       case ApiSuccess(:final data):
-        emit(
-          SearchLoaded(
-            query: query,
-            gifs: data,
-            hasReachedEnd: data.length < _limit,
-            offset: _limit,
-          ),
-        );
+        if (data.length == 0) {
+          emit(SearchEmpty(query: query));
+        } else {
+          emit(
+            SearchLoaded(
+              query: query,
+              gifs: data,
+              hasReachedEnd: data.length < _limit,
+              offset: _limit,
+            ),
+          );
+        }
       case ApiFailure(:final error):
         emit(SearchError(query: query, message: error.message));
     }
@@ -81,7 +85,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     late final ApiResult<List<Gif>> result;
 
     if (event.query == '') {
-      result = await repository.getTrandingGifs(
+      result = await repository.getTrendingGifs(
         limit: _limit,
         offset: currentState.offset,
       );
@@ -135,7 +139,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     // final query = 'christopher moltisanti';
 
-    final result = await repository.getTrandingGifs(offset: 0, limit: _limit);
+    final result = await repository.getTrendingGifs(offset: 0, limit: _limit);
 
     switch (result) {
       case ApiSuccess(:final data):

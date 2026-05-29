@@ -23,7 +23,7 @@ class SearchRepository {
     }
   }
 
-  Future<ApiResult<List<Gif>>> getTrandingGifs({
+  Future<ApiResult<List<Gif>>> getTrendingGifs({
     int limit = 25,
     int offset = 0,
   }) async {

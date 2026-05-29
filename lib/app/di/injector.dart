@@ -1,8 +1,8 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:giphy_client/giphy_client.dart';
-import 'package:test/features/search/data/repositories/search_repository.dart';
-import 'package:test/features/search/presentation/bloc/search_bloc.dart';
+import '../../../features/search/data/repositories/search_repository.dart';
+import '../../../features/search/presentation/bloc/search_bloc.dart';
 import '../../features/trending/presentation/bloc/trending_bloc.dart';
 import '../../features/trending/data/repositories/trending_repository.dart';
 import '../navigation/navigation_cubit.dart';

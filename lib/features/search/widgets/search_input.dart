@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:test/features/search/presentation/bloc/search_bloc.dart';
-import 'package:test/features/search/presentation/bloc/search_event.dart';
+import '../presentation/bloc/search_bloc.dart';
+import '../presentation/bloc/search_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SearchInput extends StatelessWidget {

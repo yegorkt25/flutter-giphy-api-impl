@@ -21,7 +21,7 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
     FetchInitialTrendingGifs event,
     Emitter<TrendingState> emit,
   ) async {
-    final result = await repository.getTrandingGifs(offset: 0, limit: _limit);
+    final result = await repository.getTrendingGifs(offset: 0, limit: _limit);
 
     switch (result) {
       case ApiSuccess(:final data):
@@ -49,7 +49,7 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
 
     _isFetchingMore = true;
 
-    final result = await repository.getTrandingGifs(
+    final result = await repository.getTrendingGifs(
       limit: _limit,
       offset: currentState.offset,
     );
