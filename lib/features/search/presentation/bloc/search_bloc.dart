@@ -1,0 +1,162 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:giphy_client/giphy_client.dart';
+import 'package:stream_transform/stream_transform.dart';
+import '../../data/repositories/search_repository.dart';
+import 'search_event.dart';
+import 'search_state.dart';
+
+class SearchBloc extends Bloc<SearchEvent, SearchState> {
+  final SearchRepository repository;
+
+  SearchBloc({required this.repository}) : super(const SearchInitial()) {
+    on<SearchQueryChanged>(
+      _onSearchQueryChanged,
+      transformer: _debounce(const Duration(milliseconds: 400)),
+    );
+    on<FetchSearchResults>(_onFetchSearchResults);
+    on<FetchMoreSearchResults>(_onLoadMore);
+    on<SearchScrollChanged>(_onSearchScrollChanged);
+    on<FetchInitialSearchResults>(_onFetchInitialSearchResults);
+  }
+
+  bool _isFetchingMore = false;
+
+  static const _limit = 25;
+
+  Future<void> _onSearchQueryChanged(
+    SearchQueryChanged event,
+    Emitter<SearchState> emit,
+  ) async {
+    final query = event.query;
+    emit(SearchTyping(query: query));
+
+    add(FetchSearchResults(query));
+  }
+
+  Future<void> _onFetchSearchResults(
+    FetchSearchResults event,
+    Emitter<SearchState> emit,
+  ) async {
+    final query = event.query;
+
+    late final ApiResult<List<Gif>> result;
+
+    if (event.query == '') {
+      result = await repository.getTrandingGifs(limit: _limit, offset: 0);
+    } else {
+      result = await repository.getGifsByQuery(
+        query: event.query,
+        limit: _limit,
+        offset: 0,
+      );
+    }
+
+    switch (result) {
+      case ApiSuccess(:final data):
+        emit(
+          SearchLoaded(
+            query: query,
+            gifs: data,
+            hasReachedEnd: data.length < _limit,
+            offset: _limit,
+          ),
+        );
+      case ApiFailure(:final error):
+        emit(SearchError(query: query, message: error.message));
+    }
+  }
+
+  Future<void> _onLoadMore(
+    FetchMoreSearchResults event,
+    Emitter<SearchState> emit,
+  ) async {
+    if (_isFetchingMore) return;
+    final currentState = state;
+
+    if (currentState is! SearchLoaded) return;
+    if (currentState.hasReachedEnd) return;
+
+    _isFetchingMore = true;
+
+    late final ApiResult<List<Gif>> result;
+
+    if (event.query == '') {
+      result = await repository.getTrandingGifs(
+        limit: _limit,
+        offset: currentState.offset,
+      );
+    } else {
+      result = await repository.getGifsByQuery(
+        query: event.query,
+        limit: _limit,
+        offset: currentState.offset,
+      );
+    }
+
+    switch (result) {
+      case ApiSuccess(:final data):
+        final updatedList = [...currentState.gifs, ...data];
+
+        emit(
+          currentState.copyWith(
+            gifs: updatedList,
+            offset: currentState.offset + _limit,
+            hasReachedEnd: data.length < _limit,
+          ),
+        );
+      case ApiFailure(:final error):
+        emit(SearchError(query: event.query, message: error.message));
+    }
+
+    _isFetchingMore = false;
+  }
+
+  Future<void> _onSearchScrollChanged(
+    SearchScrollChanged event,
+    Emitter<SearchState> emit,
+  ) async {
+    final currentState = state;
+    if (currentState is! SearchLoaded) return;
+
+    if (currentState.hasReachedEnd) return;
+
+    const threshold = 300.0;
+
+    final shouldLoadMore = event.pixels >= event.maxScrollExtent - threshold;
+
+    if (shouldLoadMore) {
+      add(FetchMoreSearchResults(currentState.query));
+    }
+  }
+
+  Future<void> _onFetchInitialSearchResults(
+    FetchInitialSearchResults event,
+    Emitter<SearchState> emit,
+  ) async {
+    // final query = 'christopher moltisanti';
+
+    final result = await repository.getTrandingGifs(offset: 0, limit: _limit);
+
+    switch (result) {
+      case ApiSuccess(:final data):
+        // final l = data.length;
+
+        emit(
+          SearchLoaded(
+            query: '',
+            gifs: data,
+            hasReachedEnd: data.length < _limit,
+            offset: _limit,
+          ),
+        );
+      case ApiFailure(:final error):
+        emit(SearchError(query: '', message: error.message));
+    }
+  }
+}
+
+EventTransformer<T> _debounce<T>(Duration duration) {
+  return (events, mapper) {
+    return events.debounce(duration).switchMap(mapper);
+  };
+}

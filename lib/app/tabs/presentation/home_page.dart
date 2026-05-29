@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../features/trending/presentation/trending_page.dart';
-import '../../../features/search_page/search_page.dart';
+import '../../../features/search/presentation/search_page.dart';
 import '../../navigation/navigation_cubit.dart';
 import '../../navigation/navigation_state.dart';
 import '../../navigation/app_routes.dart';
@@ -55,21 +55,47 @@ class _HomePageState extends State<HomePage>
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 0,
-          elevation: 0,
-          bottom: TabBar(
-            controller: _tabController,
-            tabs: const [
-              Tab(text: 'Trending'),
-              Tab(text: 'Search'),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              TabBarView(
+                controller: _tabController,
+                children: [TrendingPage(), SearchPage()],
+              ),
+
+              // TOP OVERLAY
+              Column(
+                children: [
+                  Container(
+                    // color: Colors.red,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+
+                        colors: [
+                          Color.fromARGB(255, 100, 100, 100),
+                          Color.fromARGB(0, 37, 37, 37),
+                        ],
+                      ),
+                    ),
+
+                    child: TabBar(
+                      controller: _tabController,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.white,
+                      dividerColor: Colors.transparent,
+
+                      tabs: const [
+                        Tab(text: 'Trending'),
+                        Tab(text: 'Search'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
-            dividerColor: Color.fromARGB(0, 0, 0, 0),
           ),
-        ),
-        body: TabBarView(
-          controller: _tabController,
-          children: const [TrendingPage(), SearchPage()],
         ),
       ),
     );

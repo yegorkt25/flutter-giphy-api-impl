@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../gif_grid/gif_grid.dart';
+
 import 'bloc/trending_state.dart';
 import 'bloc/trending_event.dart';
 import 'bloc/trending_bloc.dart';
+
 import '../../../app/di/injector.dart';
 
 class TrendingPage extends StatefulWidget {
@@ -23,16 +26,14 @@ class _TrendingPageState extends State<TrendingPage> {
     super.initState();
 
     _bloc = getIt<TrendingBloc>();
+
     _bloc.add(const FetchInitialTrendingGifs());
 
     _controller.addListener(() {
-      final currentPixels = _controller.position.pixels;
-      final maxScrollExtent = _controller.position.maxScrollExtent;
-
       _bloc.add(
         TrendingScrollChanged(
-          pixels: currentPixels,
-          maxScrollExtent: maxScrollExtent,
+          pixels: _controller.position.pixels,
+          maxScrollExtent: _controller.position.maxScrollExtent,
         ),
       );
     });
@@ -41,6 +42,7 @@ class _TrendingPageState extends State<TrendingPage> {
   @override
   void dispose() {
     _controller.dispose();
+    _bloc.close();
     super.dispose();
   }
 
@@ -49,19 +51,32 @@ class _TrendingPageState extends State<TrendingPage> {
     return BlocProvider.value(
       value: _bloc,
       child: Scaffold(
-        body: BlocBuilder<TrendingBloc, TrendingState>(
-          builder: (context, state) {
-            switch (state) {
-              case TrendingInitial():
-                return const SizedBox.shrink();
-              case TrendingLoading():
-                return const Center(child: CircularProgressIndicator());
-              case TrendingLoaded(:final gifs):
-                return GifGrid(gifs: gifs, controller: _controller);
-              case TrendingError(:final message):
-                return Center(child: Text(message));
-            }
-          },
+        body: SafeArea(
+          child: BlocBuilder<TrendingBloc, TrendingState>(
+            builder: (context, state) {
+              return CustomScrollView(
+                controller: _controller,
+
+                slivers: [
+                  switch (state) {
+                    TrendingInitial() => const SliverFillRemaining(
+                      child: SizedBox.shrink(),
+                    ),
+
+                    TrendingLoading() => const SliverFillRemaining(
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+
+                    TrendingLoaded(:final gifs) => GifGrid(gifs: gifs, top: 50),
+
+                    TrendingError(:final message) => SliverFillRemaining(
+                      child: Center(child: Text(message)),
+                    ),
+                  },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

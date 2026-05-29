@@ -15,6 +15,7 @@ dependencies:
   get_it: ^9.2.1
   giphy_client:
     path: packages/giphy_client
+  stream_transform: ^2.1.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

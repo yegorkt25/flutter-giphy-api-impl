@@ -5,9 +5,15 @@ import 'gif_tile.dart';
 
 class GifGrid extends StatelessWidget {
   final List<Gif> gifs;
-  final ScrollController? controller;
-
-  const GifGrid({super.key, required this.gifs, this.controller});
+  final double top, bottom, left, right;
+  const GifGrid({
+    super.key,
+    required this.gifs,
+    this.bottom = 0,
+    this.left = 16,
+    this.right = 16,
+    this.top = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,18 +25,22 @@ class GifGrid extends StatelessWidget {
       _ => 4,
     };
 
-    return MasonryGridView.builder(
-      controller: controller,
-      padding: const EdgeInsets.all(8),
-      gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        left, // left
+        top, // top
+        right, // right
+        bottom, // bottom
       ),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      itemCount: gifs.length,
-      itemBuilder: (context, index) {
-        return GifTile(gif: gifs[index]);
-      },
+      sliver: SliverMasonryGrid.count(
+        crossAxisCount: crossAxisCount,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childCount: gifs.length,
+        itemBuilder: (context, index) {
+          return GifTile(gif: gifs[index]);
+        },
+      ),
     );
   }
 }
