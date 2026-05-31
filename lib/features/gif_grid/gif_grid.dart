@@ -6,6 +6,8 @@ import 'gif_tile.dart';
 class GifGrid extends StatelessWidget {
   final List<Gif> gifs;
   final double top, bottom, left, right;
+  final void Function(String gifId)? onGifTap;
+
   const GifGrid({
     super.key,
     required this.gifs,
@@ -13,6 +15,7 @@ class GifGrid extends StatelessWidget {
     this.left = 16,
     this.right = 16,
     this.top = 0,
+    this.onGifTap,
   });
 
   @override
@@ -37,9 +40,17 @@ class GifGrid extends StatelessWidget {
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
         childCount: gifs.length,
-        itemBuilder: (context, index) {
-          return GifTile(gif: gifs[index]);
-        },
+      itemBuilder: (context, index) {
+        final gif = gifs[index];
+        final gifId = gif.id;
+
+        return GifTile(
+          gif: gif,
+          onTap: gifId != null && onGifTap != null
+              ? () => onGifTap!(gifId)
+              : null,
+        );
+      },
       ),
     );
   }

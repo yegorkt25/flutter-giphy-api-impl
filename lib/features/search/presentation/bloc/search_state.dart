@@ -50,7 +50,7 @@ final class SearchEmpty extends SearchState {
 }
 
 final class SearchError extends SearchState {
-  final String message;
+  final ApiError error;
 
-  const SearchError({required super.query, required this.message});
+  const SearchError({required super.query, required this.error});
 }

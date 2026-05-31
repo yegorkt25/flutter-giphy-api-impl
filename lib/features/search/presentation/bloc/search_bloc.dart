@@ -1,14 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giphy_client/giphy_client.dart';
 import 'package:stream_transform/stream_transform.dart';
+
+import '../../../../app/network/network_connectivity_service.dart';
+import '../../../../app/network/offline_api_error.dart';
 import '../../data/repositories/search_repository.dart';
 import 'search_event.dart';
 import 'search_state.dart';
 
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
   final SearchRepository repository;
+  final NetworkConnectivityService network;
 
-  SearchBloc({required this.repository}) : super(const SearchInitial()) {
+  SearchBloc({required this.repository, required this.network})
+    : super(const SearchInitial()) {
     on<SearchQueryChanged>(
       _onSearchQueryChanged,
       transformer: _debounce(const Duration(milliseconds: 400)),
@@ -39,6 +44,11 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     final query = event.query;
 
+    if (!await network.isConnected) {
+      emit(SearchError(query: query, error: offlineApiError()));
+      return;
+    }
+
     late final ApiResult<List<Gif>> result;
 
     if (event.query == '') {
@@ -53,7 +63,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
 
     switch (result) {
       case ApiSuccess(:final data):
-        if (data.length == 0) {
+        if (data.isEmpty) {
           emit(SearchEmpty(query: query));
         } else {
           emit(
@@ -66,7 +76,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           );
         }
       case ApiFailure(:final error):
-        emit(SearchError(query: query, message: error.message));
+        emit(SearchError(query: query, error: error));
     }
   }
 
@@ -108,8 +118,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
             hasReachedEnd: data.length < _limit,
           ),
         );
-      case ApiFailure(:final error):
-        emit(SearchError(query: event.query, message: error.message));
+      case ApiFailure():
+        emit(currentState);
     }
 
     _isFetchingMore = false;
@@ -137,14 +147,18 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     FetchInitialSearchResults event,
     Emitter<SearchState> emit,
   ) async {
-    // final query = 'christopher moltisanti';
+    if (!await network.isConnected) {
+      emit(SearchError(query: '', error: offlineApiError()));
+      return;
+    }
 
-    final result = await repository.getTrendingGifs(offset: 0, limit: _limit);
+    final ApiResult<List<Gif>> result = await repository.getTrendingGifs(
+      limit: _limit,
+      offset: 0,
+    );
 
     switch (result) {
       case ApiSuccess(:final data):
-        // final l = data.length;
-
         emit(
           SearchLoaded(
             query: '',
@@ -154,7 +168,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           ),
         );
       case ApiFailure(:final error):
-        emit(SearchError(query: '', message: error.message));
+        emit(SearchError(query: '', error: error));
     }
   }
 }

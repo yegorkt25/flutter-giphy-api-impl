@@ -33,7 +33,7 @@ final class TrendingLoaded extends TrendingState {
 }
 
 final class TrendingError extends TrendingState {
-  final String message;
+  final ApiError error;
 
-  const TrendingError({required this.message});
+  const TrendingError({required this.error});
 }

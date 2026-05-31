@@ -3,8 +3,9 @@ import 'package:giphy_client/giphy_client.dart';
 
 class GifTile extends StatelessWidget {
   final Gif gif;
+  final VoidCallback? onTap;
 
-  const GifTile({super.key, required this.gif});
+  const GifTile({super.key, required this.gif, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -14,9 +15,16 @@ class GifTile extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    return ClipRRect(
+    final image = ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: Image.network(imageUrl, fit: BoxFit.cover),
+    );
+
+    if (onTap == null) return image;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: image,
     );
   }
 }

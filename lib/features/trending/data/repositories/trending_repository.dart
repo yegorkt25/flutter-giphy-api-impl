@@ -1,14 +1,21 @@
 import 'package:giphy_client/giphy_client.dart';
 
+import '../../../../app/network/network_connectivity_service.dart';
+import '../../../../app/network/network_guard.dart';
+
 class TrendingRepository {
   final GiphyClient client;
+  final NetworkConnectivityService network;
 
-  TrendingRepository({required this.client});
+  TrendingRepository({required this.client, required this.network});
 
   Future<ApiResult<List<Gif>>> getTrendingGifs({
     int limit = 25,
     int offset = 0,
   }) async {
+    final offline = await offlineFailureOrNull<List<Gif>>(network);
+    if (offline != null) return offline;
+
     final result = await client.trending(
       pagination: PaginationParams(limit: limit, offset: offset),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/network/widgets/network_error_view.dart';
+import '../../gif_details/presentation/gif_details_navigation.dart';
 import '../../gif_grid/gif_grid.dart';
 
 import 'bloc/trending_state.dart';
@@ -55,8 +57,8 @@ class _TrendingPageState extends State<TrendingPage> {
           child: BlocBuilder<TrendingBloc, TrendingState>(
             builder: (context, state) {
               return CustomScrollView(
+                key: const PageStorageKey<String>('trending_scroll'),
                 controller: _controller,
-
                 slivers: [
                   switch (state) {
                     TrendingInitial() => const SliverFillRemaining(
@@ -67,10 +69,18 @@ class _TrendingPageState extends State<TrendingPage> {
                       child: Center(child: CircularProgressIndicator()),
                     ),
 
-                    TrendingLoaded(:final gifs) => GifGrid(gifs: gifs, top: 50),
+                    TrendingLoaded(:final gifs) => GifGrid(
+                      gifs: gifs,
+                      top: 50,
+                      onGifTap: (id) => GifDetailsNavigation.open(context, id),
+                    ),
 
-                    TrendingError(:final message) => SliverFillRemaining(
-                      child: Center(child: Text(message)),
+                    TrendingError(:final error) => SliverFillRemaining(
+                      child: NetworkErrorView(
+                        error: error,
+                        onRetry: () =>
+                            _bloc.add(const FetchInitialTrendingGifs()),
+                      ),
                     ),
                   },
                 ],

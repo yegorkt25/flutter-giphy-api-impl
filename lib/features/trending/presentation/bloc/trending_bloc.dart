@@ -1,13 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:giphy_client/giphy_client.dart';
+
+import '../../../../app/network/network_connectivity_service.dart';
+import '../../../../app/network/offline_api_error.dart';
 import '../../data/repositories/trending_repository.dart';
 import 'trending_state.dart';
 import 'trending_event.dart';
 
 class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
   final TrendingRepository repository;
+  final NetworkConnectivityService network;
 
-  TrendingBloc({required this.repository}) : super(const TrendingInitial()) {
+  TrendingBloc({required this.repository, required this.network})
+    : super(const TrendingInitial()) {
     on<FetchInitialTrendingGifs>(_onInitial);
     on<FetchMoreTrendingGifs>(_onLoadMore);
     on<TrendingScrollChanged>(_onTrendingScrollChanged);
@@ -21,6 +26,11 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
     FetchInitialTrendingGifs event,
     Emitter<TrendingState> emit,
   ) async {
+    if (!await network.isConnected) {
+      emit(TrendingError(error: offlineApiError()));
+      return;
+    }
+
     final result = await repository.getTrendingGifs(offset: 0, limit: _limit);
 
     switch (result) {
@@ -33,7 +43,7 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
           ),
         );
       case ApiFailure(:final error):
-        emit(TrendingError(message: error.message));
+        emit(TrendingError(error: error));
     }
   }
 
@@ -65,8 +75,8 @@ class TrendingBloc extends Bloc<TrendingEvent, TrendingState> {
             hasReachedEnd: data.length < _limit,
           ),
         );
-      case ApiFailure(:final error):
-        emit(TrendingError(message: error.message));
+      case ApiFailure():
+        emit(currentState);
     }
 
     _isFetchingMore = false;
