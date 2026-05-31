@@ -1,0 +1,25 @@
+{
+  "data": {
+    "type": "gif",
+    "id": "abc123",
+    "slug": "test-gif",
+    "url": "https://giphy.com/gifs/abc123",
+    "bitly_url": "https://gph.is/abc",
+    "title": "Test GIF",
+    "rating": "g",
+    "is_low_contrast": false,
+    "images": {
+      "fixed_height": {
+        "url": "https://media.giphy.com/fixed_height.gif",
+        "width": "200",
+        "height": "200",
+        "size": "12345"
+      }
+    }
+  },
+  "meta": {
+    "status": 200,
+    "msg": "OK",
+    "response_id": "xyz"
+  }
+}
