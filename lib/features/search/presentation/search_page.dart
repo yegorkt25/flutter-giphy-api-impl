@@ -7,6 +7,7 @@ import '../../gif_grid/gif_grid.dart';
 import '../presentation/bloc/search_event.dart';
 import '../presentation/bloc/search_state.dart';
 import '../presentation/bloc/search_bloc.dart';
+import '../../search_placeholder/presentation/widgets/search_placeholder.dart';
 import '../widgets/search_input.dart';
 
 class SearchPage extends StatefulWidget {
@@ -25,7 +26,6 @@ class _SearchPageState extends State<SearchPage> {
     super.initState();
 
     _bloc = getIt<SearchBloc>();
-    _bloc.add(const FetchInitialSearchResults());
 
     _controller.addListener(() {
       _bloc.add(
@@ -57,16 +57,35 @@ class _SearchPageState extends State<SearchPage> {
               SliverToBoxAdapter(child: const SearchInput()),
 
               switch (state) {
+                SearchInitial() => const SliverFillRemaining(
+                  child: SearchPlaceholder(),
+                ),
+
+                SearchEmpty(:final query) when query.isEmpty =>
+                  const SliverFillRemaining(child: SearchPlaceholder()),
+
+                SearchEmpty() => SliverFillRemaining(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        'No results found',
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                SearchTyping() || SearchLoading() => const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+
                 SearchLoaded(:final gifs) => GifGrid(
                   gifs: gifs,
                   onGifTap: (id) => GifDetailsNavigation.open(context, id),
                 ),
-
-                SearchLoading() => const SliverFillRemaining(
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-
-                SearchEmpty() => Text("The result is empty"),
 
                 SearchError(:final error, :final query) => SliverFillRemaining(
                   child: NetworkErrorView(
@@ -74,8 +93,6 @@ class _SearchPageState extends State<SearchPage> {
                     onRetry: () => _bloc.add(FetchSearchResults(query)),
                   ),
                 ),
-
-                _ => const SliverFillRemaining(child: SizedBox.shrink()),
               },
             ],
           );

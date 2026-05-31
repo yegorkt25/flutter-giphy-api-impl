@@ -33,8 +33,13 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     Emitter<SearchState> emit,
   ) async {
     final query = event.query;
-    emit(SearchTyping(query: query));
 
+    if (query.isEmpty) {
+      emit(const SearchEmpty(query: ''));
+      return;
+    }
+
+    emit(SearchTyping(query: query));
     add(FetchSearchResults(query));
   }
 
@@ -44,22 +49,23 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     final query = event.query;
 
+    if (query.isEmpty) {
+      emit(const SearchEmpty(query: ''));
+      return;
+    }
+
     if (!await network.isConnected) {
       emit(SearchError(query: query, error: offlineApiError()));
       return;
     }
 
-    late final ApiResult<List<Gif>> result;
+    emit(SearchLoading(query: query));
 
-    if (event.query == '') {
-      result = await repository.getTrendingGifs(limit: _limit, offset: 0);
-    } else {
-      result = await repository.getGifsByQuery(
-        query: event.query,
-        limit: _limit,
-        offset: 0,
-      );
-    }
+    final ApiResult<List<Gif>> result = await repository.getGifsByQuery(
+      query: query,
+      limit: _limit,
+      offset: 0,
+    );
 
     switch (result) {
       case ApiSuccess(:final data):
